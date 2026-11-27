@@ -84,7 +84,7 @@ def main() -> int:
         print(f'Refused: card would be {lines} lines / {size} bytes (max {MAX_LINES} / {MAX_BYTES})')
         return 1
     if a.write:
-        CARD.write_text(new, encoding='utf-8')
+        CARD.write_text(new, encoding='utf-8', newline='\n')
         print(f'Wrote core/boot_card.md: {len(recipes())} recipes, {lines} lines, {size} bytes')
     else:
         print(new)

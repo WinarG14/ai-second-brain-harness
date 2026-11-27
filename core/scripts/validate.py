@@ -28,7 +28,8 @@ TOP_SKIP = {'.git', 'local', 'work'}  # git-ignored or git-internal, only at the
 ANY_SKIP = {'__pycache__', 'node_modules', '.git'}
 ALLOWED_EMAIL = re.compile(r'@(example\.(com|org|net)|anthropic\.com)$', re.I)
 BUILTIN = [
-    ('home path', re.compile(r'/(?:Users|home)/(?!<)[A-Za-z0-9._-]+')),
+    ('home path', re.compile(r'/(?:Users|home)/(?!<)[^\s/\\<>:"|?*`\'"]+')),
+    ('windows home path', re.compile(r'(?<![A-Za-z])[A-Za-z]:[/\\]Users[/\\](?!<)[^\s/\\<>:"|?*`\'"]+', re.I)),
     ('email', re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')),
     ('token', re.compile(r'\b(?:glpat-[A-Za-z0-9_-]{10,}|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,}|xox[abp]-[A-Za-z0-9-]{10,})')),
 ]

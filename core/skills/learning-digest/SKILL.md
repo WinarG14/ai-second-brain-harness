@@ -16,7 +16,8 @@ rules.
 ## Read-only review
 
 1. Load optimizer-only Self-Improvement Memory (`local/logs/sim_memory.json`, adapted from
-   arXiv:2611.18856). Never load this file into ordinary Turn-0 task prompts. Run:
+   arXiv:2611.18856). Never load this file into ordinary Turn-0 task prompts. Run (on Windows,
+   use `py -3` if `python3` is not on PATH):
    - `python3 core/scripts/sim.py validate`
    - `python3 core/scripts/sim.py list`
    - `python3 core/scripts/sim.py transfer-audit --target-model <active-model>` (when switching

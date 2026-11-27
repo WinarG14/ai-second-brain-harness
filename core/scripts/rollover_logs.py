@@ -41,8 +41,9 @@ def split_status(text: str, cutoff: date):
     head = next((i for i, l in enumerate(lines) if l.lower().startswith('## session log')), None)
     if head is None:
         return text, {}, 0
+    tail_idx = next((i for i in range(head + 1, len(lines)) if lines[i].startswith('## ')), len(lines))
     keep, moved, entries, cur, cur_date = lines[:head + 1], {}, [], None, None
-    for l in lines[head + 1:]:
+    for l in lines[head + 1:tail_idx]:
         if l.startswith('- '):
             d = first_date(l[:40]) or cur_date
             cur, cur_date = [l], d
@@ -60,6 +61,7 @@ def split_status(text: str, cutoff: date):
             keep.extend(block)
     if n and POINTER not in keep:
         keep[head + 1:head + 1] = ['', POINTER]
+    keep.extend(lines[tail_idx:])
     return '\n'.join(keep) + '\n', moved, n
 
 
@@ -102,9 +104,9 @@ def append_archive(path: Path, title: str, preamble: list[str], blocks: list[str
     if path.exists():
         existing = path.read_text(encoding='utf-8-sig')
         sep = '' if existing.endswith('\n') else '\n'
-        path.write_text(existing + sep + '\n'.join(blocks).rstrip('\n') + '\n', encoding='utf-8')
+        path.write_text(existing + sep + '\n'.join(blocks).rstrip('\n') + '\n', encoding='utf-8', newline='\n')
     else:
-        path.write_text('\n'.join([title, '', *preamble, *blocks]).rstrip('\n') + '\n', encoding='utf-8')
+        path.write_text('\n'.join([title, '', *preamble, *blocks]).rstrip('\n') + '\n', encoding='utf-8', newline='\n')
 
 
 def main() -> int:
@@ -129,21 +131,21 @@ def main() -> int:
         if a.write and st_n:
             for q, blocks in st_moved.items():
                 append_archive(arch / f'STATUS_session_log_{q}.md', f'# STATUS session log archive ({q})', [], blocks)
-            st_path.write_text(st_new, encoding='utf-8')
+            st_path.write_text(st_new, encoding='utf-8', newline='\n')
     if lg_path.is_file():
         lg_new, lg_moved, lg_n, lg_head = split_ledger(lg_path.read_text(encoding='utf-8-sig'), today - timedelta(days=a.ledger_days))
         summary.append(f'local/logs/run_ledger.md: {lg_n} rows older than {a.ledger_days}d -> {sorted(lg_moved)}')
         if a.write and lg_n:
             for q, rows in lg_moved.items():
                 append_archive(arch / f'run_ledger_{q}.md', f'# Run ledger archive ({q})', lg_head, rows)
-            lg_path.write_text(lg_new, encoding='utf-8')
+            lg_path.write_text(lg_new, encoding='utf-8', newline='\n')
     if ll_path.is_file():
         ll_new, ll_moved, ll_n = split_learning(ll_path.read_text(encoding='utf-8-sig'), quarter(today))
         summary.append(f'local/logs/learning_log.md: {ll_n} closed entries -> {sorted(ll_moved)}')
         if a.write and ll_n:
             for q, blocks in ll_moved.items():
                 append_archive(arch / f'learning_log_closed_{q}.md', f'# Learning log closed archive ({q})', [], blocks)
-            ll_path.write_text(ll_new, encoding='utf-8')
+            ll_path.write_text(ll_new, encoding='utf-8', newline='\n')
 
     print(('WROTE' if a.write else 'DRY RUN') + f' ({today.isoformat()})')
     for line in summary:

@@ -151,7 +151,7 @@ def main() -> int:
         f = ROOT / rel
         f.parent.mkdir(parents=True, exist_ok=True)
         if not f.is_file() or f.read_text(encoding='utf-8') != text:
-            f.write_text(text, encoding='utf-8')
+            f.write_text(text, encoding='utf-8', newline='\n')
             print(f'wrote {rel}')
     for d in stale_pointers(exp):
         shutil.rmtree(d)
