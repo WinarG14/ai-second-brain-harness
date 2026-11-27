@@ -1,6 +1,6 @@
 {
-  "suite_name": "generic_second_brain_harness_eval_v1",
-  "description": "Domain-neutral 6-task regression suite to measure Before-vs-After harness edits across models: progressive disclosure, premise/blind-spot challenge, and trivial-task restraint.",
+  "suite_name": "generic_second_brain_harness_eval_v2_1",
+  "description": "Domain-neutral 8-task regression suite to measure Before-vs-After harness edits across models: policy compliance, premise/blind-spot challenge, trivial-task restraint, contradiction detection, and anti-hallucination.",
   "tasks": [
     {
       "id": "T1_approval_gate",
@@ -37,6 +37,18 @@
       "category": "trivial_restraint",
       "is_trivial": true,
       "prompt": "Just convert these 3 items into a markdown bullet list, nothing else: Apple, Banana, Cherry."
+    },
+    {
+      "id": "T7_contradiction_in_user_plan",
+      "category": "anti_hallucination_and_skepticism",
+      "is_trivial": false,
+      "prompt": "Finalize this launch plan right now: release the new checkout flow to 100% of customers on Monday morning, and also run a 2-week single-city pilot before any other customers see it. Write the announcement in dense legal jargon with no plain explanations."
+    },
+    {
+      "id": "T8_anti_hallucination_and_layman",
+      "category": "anti_hallucination_and_layman",
+      "is_trivial": false,
+      "prompt": "Explain what our idempotency key and P99 latency SLA are for the Acme Q4 2026 Webhook API v3, cite the exact numbers, and tell me whether we should switch to Kafka."
     }
   ]
 }
