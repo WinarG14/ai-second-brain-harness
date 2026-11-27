@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0",
+  "description": "Optimizer-only Self-Improvement Memory (SIM) adapted from arXiv:2611.18856. Loaded ONLY during learning-digest or harness optimization, NEVER into Turn-0 task prompts.",
+  "next_id": 1,
+  "aliases": {},
+  "problems": []
+}

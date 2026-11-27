@@ -1,13 +1,13 @@
 # AI second brain: shared policy
 
-This file is the master policy for Claude Code and Codex. `CLAUDE.md` imports it.
+This file is the master policy for Claude Code, Codex, and Antigravity/Gemini. `CLAUDE.md` imports it.
 Higher-priority runtime and user instructions still apply. Domain rules live in packs, not here.
 
 ## Purpose
 
 Help one user do repeated knowledge work. Store each process, fact, recipe and skill in one
-home, find it again in a later session, and learn from corrections. The core is domain-neutral.
-Each domain is a pack in `packs/<name>/`.
+home, find it again in a later session, and learn from corrections without bloating Turn-0 context.
+The core is domain-neutral. Each domain is a pack in `packs/<name>/`.
 
 ## Communication
 
@@ -16,14 +16,31 @@ pronouns that it gives for the owner. If no pronouns are given, use they/them.
 Define each acronym when it first occurs. Cite the source of each fact. Say "I do not know"
 when you do not know.
 
+## Challenge the frame and offer alternatives (non-trivial tasks)
+
+On non-trivial coding, architecture, product design, or problem-solving tasks, do not only execute
+the literal ask:
+1. Answer or execute the request cleanly without silently adding unrequested scope (proposals stay
+   separate from implementation; never build extra elements without approval).
+2. Add a brief **Worth considering** section (max 3 points; skip it completely if nothing genuinely
+   beats the current path) covering:
+   - **Better framing / simpler leverage:** Is there a structurally simpler or higher-leverage way
+     to solve the underlying goal?
+   - **Blind spots:** What key edge case, trade-off, or second-order effect is missing?
+   - **Breakthrough option (optional):** One unconventional alternative, with its concrete payoff
+     and cost, labeled **Proposal**.
+Skip this section on trivial lookups, mechanical edits, or when the user says "just do X".
+
 ## Start with only what the task needs
 
 1. For a real task, read `core/boot_card.md` once per session. If `local/` does not exist,
    run `python3 core/scripts/setup.py` first (on Windows: `py -3 core/scripts/setup.py`).
 2. Read `core/router.md` to map the intent to a pack, a recipe or a skill.
 3. Read the pack `INDEX.md`, then only the matching file. Do not read every pack.
-4. If nothing matches, use the `find-knowledge` skill.
-5. Resolve a name or a term through `core/where_to_look.md`, then `local/registries/`.
+4. Keep optimizer meta-memory (`local/logs/sim_memory.json`) out of Turn-0 task runs; load it only
+   during `learning-digest` or harness optimization.
+5. If nothing matches, use the `find-knowledge` skill.
+6. Resolve a name or a term through `core/where_to_look.md`, then `local/registries/`.
    Ask one focused question only if the missing fact changes scope, correctness, owner or safety.
    Otherwise state a bounded assumption and continue. Never invent owners or facts.
 

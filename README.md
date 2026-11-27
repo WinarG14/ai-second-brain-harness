@@ -4,8 +4,9 @@
 
 <sub>Illustrative, AI-generated.</sub>
 
-A second brain for an AI coding agent (Claude Code or Codex). It gives the agent a fixed place
-to keep what you teach it, and a fixed way to find that knowledge again in a later session.
+A second brain for AI coding agents (Claude Code, Codex, and Antigravity/Gemini). It gives the
+agent a fixed place to keep what you teach it, a lean Turn-0 context budget to prevent context rot,
+and an offline Self-Improvement Memory (SIM) loop to evolve safely across models.
 
 ## What it does for you
 
@@ -94,6 +95,29 @@ pair of bars comes from a private copy of this repository with 5 more packs turn
   log, learning log, memory). To let the agent file new knowledge without your OK too, add a row
   to `local/settings/autonomy.md`.
 
+### Continual self-improvement (SIM) and context hygiene
+
+Adapted from *Self-Improvement Memory Enables Continual Recursive Self-Improvement*
+([arXiv:2611.18856](https://arxiv.org/abs/2611.18856)):
+
+- **Optimizer memory stays out of Turn-0 task runs:** `local/logs/sim_memory.json` records
+  root-cause hypotheses, ordered attempts, model/runtime provenance, pre-registered predictions
+  (`predicted`), and measured reuse outcomes (`fixed` vs `missed`). Ordinary tasks never load it;
+  only `learning-digest` and harness optimization read it.
+- **Cross-model transfer audit:** When switching models (for example Claude to Codex or Gemini),
+  `core/scripts/sim.py transfer-audit --target-model <model>` flags older model-specific patches
+  for reassessment so they do not cause negative transfer.
+- **Anti-bloat guardrails:** `core/scripts/profile_budget.py` measures Turn-0 tokens and
+  simultaneous hard directives; `core/scripts/rollover_logs.py` archives old status, ledger, and
+  closed learning entries into `local/logs/archive/`; and `learning-digest` requires a Prune /
+  Supersede pass whenever adding a Turn-0 rule.
+- **Gated divergent thinking (`AGENTS.md`):** On non-trivial coding, design, or problem-solving
+  tasks, the agent executes the request cleanly without silent scope creep and adds a brief
+  **Worth considering** section (better framing, blind spots, optional Proposal). Trivial tasks
+  and "just do X" prompts skip it.
+- **Measurable before-vs-after checks:** `core/evals/harness_benchmark/` provides a 6-task
+  regression suite and deterministic scorer (`score.py`) to test prompt edits before locking them.
+
 The diagram sources are in `docs/diagrams/*.html`. Open one in a browser to see it full size.
 
 ## Quick start
@@ -139,5 +163,9 @@ On Windows, use `py -3` in place of `python3`.
 | `python3 core/scripts/setup.py` | Copies `templates/` to `local/`, makes `work/` folders, builds indexes |
 | `python3 core/scripts/build_indexes.py --write` | Pack indexes, merged registries, skill pointers |
 | `python3 core/scripts/build_boot_card.py --write` | Boot card from active packs and recipes |
-| `python3 core/scripts/validate.py` | The 5 validator rules, with the personal-data scan |
+| `python3 core/scripts/validate.py` | The 5 validator rules, SIM schema check, and personal-data scan |
 | `python3 core/scripts/find_knowledge.py <words>` | Search titles, then bodies |
+| `python3 core/scripts/sim.py list` | View offline Self-Improvement Memory root causes and outcomes |
+| `python3 core/scripts/sim.py transfer-audit --target-model <m>` | Flag model-specific harness edits before switching models |
+| `python3 core/scripts/profile_budget.py` | Measure Turn-0 tokens and hard-directive density |
+| `python3 core/scripts/rollover_logs.py --write` | Archive old `local/` status, ledger, and closed learning entries |

@@ -22,6 +22,7 @@ from _common import (FOLDER_TYPE, REQUIRED, ROOT, STATUSES, TYPES, frontmatter, 
                      parse_yaml, workspace)
 import build_boot_card  # noqa: E402
 import build_indexes  # noqa: E402
+import sim as sim_mod  # noqa: E402
 
 TOP_SKIP = {'.git', 'local', 'work'}  # git-ignored or git-internal, only at the repo root
 ANY_SKIP = {'__pycache__', 'node_modules', '.git'}
@@ -174,6 +175,12 @@ def main() -> int:
     fails += build_boot_card.check()
     fails += scan_personal()  # rule 4
     fails += core_standalone()
+    sim_path = ROOT / 'local/logs/sim_memory.json'
+    if sim_path.is_file():
+        try:
+            fails += ['sim_memory.json: ' + e for e in sim_mod.validate_data(sim_mod.load_sim(sim_path))]
+        except ValueError as exc:
+            fails.append(f'sim_memory.json: invalid JSON ({exc})')
 
     for rel in ('local/settings/autonomy.md', 'local/settings/owner.md'):
         if not (ROOT / rel).is_file():
