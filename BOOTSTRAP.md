@@ -6,7 +6,7 @@ external system.
 ## 1. Install
 
 1. Install Python 3.10 or later and git. The scripts use the Python standard library only.
-2. Install Claude Code, Codex, or both.
+2. Install Claude Code, Codex, Antigravity/Gemini, or any combination.
 3. Clone the repository to a folder that a cloud drive does not sync.
 4. On Windows, use `py -3` (or `python`) in each command where this guide says `python3`.
    The name `python3` can open the Microsoft Store and not run Python. No step needs bash.
@@ -62,10 +62,12 @@ Set these in your runtime scheduler. They only read and report. They never apply
 | Weekly digest | Once a week | skill `learning-digest` |
 | Filing check | Once a week | skill `workspace-janitor` |
 
-## 8. Checks
+## 8. Checks and optional global prompt sync
 
-1. Run `python3 core/scripts/validate.py`. It must show PASS.
-2. Run the validator after each change to knowledge, skills, policy or indexes, and before each commit.
+1. Run `python3 core/scripts/validate.py` and `python3 core/scripts/sanitize_check.py`. Both must show PASS.
+2. Optional pre-commit privacy guard: run `python3 core/scripts/sanitize_check.py --install-hook` so every commit checks staged files against built-in secret patterns and `local/settings/privacy_patterns.txt`.
+3. Optional global prompt sync for a new machine: edit `local/global_prompts/overlay.md` (git-ignored) for machine- or company-specific links, then run `python3 core/scripts/sync_global_prompts.py --src templates/global_prompts --overlay local/global_prompts/overlay.md --live` (verify anytime with `--check`; `git pull` refreshes canonical templates automatically without overwriting your local overlay).
+4. Run the validator after each change to knowledge, skills, policy or indexes, and before each commit.
 
 ## 9. Updates
 

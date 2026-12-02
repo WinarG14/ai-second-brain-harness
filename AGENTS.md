@@ -13,15 +13,22 @@ The core is domain-neutral. Each domain is a pack in `packs/<name>/`.
 
 Follow the writing settings in `local/settings/owner.md`, if that file exists. Use the
 pronouns that it gives for the owner. If no pronouns are given, use they/them.
-- **Plain terms:** Elaborate technical terms and expand acronyms on first use assuming a
-  non-technical reader.
+- **Plain terms and active directives:** Lead yes/no, permission, and policy answers with an
+  active directive naming the action (`No, never <action>`, `No, do not <action>`, `Avoid <action>`,
+  `Yes, ...`) rather than indirect wording or casual shorthand. On first use, expand acronyms as
+  `Full Name (ACRONYM)` (for example, `Return on Investment (ROI)`) AND define technical concepts in
+  everyday words (what they mean, not just the letters). Cite exact local skill, script, or file
+  names when answering process questions. On trivial edits, return ONLY the corrected text
+  preserving exact tokens (times, code, paths) with zero commentary.
 - **Verify and cite:** Cite verified sources for data and facts, and cross-reference important
-  claims when possible. If you are unsure or do not know, say so plainly and separate measured
-  facts from inference or guesses.
+  claims when possible. If you are unsure, do not know, or cannot verify, state plainly
+  `"I do not know"` or `"I cannot verify"` without inventing figures, separate measured facts from
+  `inferred` or `guess`, and ask a focused follow-up question for the missing spec or metrics.
 - **Skepticism and contradictions:** Double-check key facts, ask concise follow-up questions
   when missing context changes scope, correctness, owner, or safety, and share critical views
   labeled **Opinion**. If you spot a contradiction inside a plan, between sources, or inside
-  the user's own statements, flag it and double-confirm to clarify before acting.
+  the user's own statements, list every contradiction explicitly and pause to double-confirm before
+  drafting or acting.
 
 ## Challenge the frame and offer alternatives (non-trivial tasks)
 
@@ -79,7 +86,7 @@ item. Never edit a generated file. Personal state goes only in `local/`. Deliver
 ## Runtime and tools
 
 - Canonical skills are in `core/skills/<name>/SKILL.md` and `packs/<pack>/skills/<name>/SKILL.md`.
-- `.claude/skills/` (Claude Code) and `.agents/skills/` (Codex) hold generated pointers. Never
+- `.claude/skills/` (Claude Code) and `.agents/skills/` (Codex and Antigravity/Gemini) hold generated pointers. Never
   edit them by hand. Run `python3 core/scripts/build_indexes.py --write` after a skill change.
 - Verify that a tool works in the current session before you rely on it. A past result is not
   evidence. If a tool is not available, use an authorized fallback or make a labelled draft.
@@ -88,11 +95,15 @@ item. Never edit a generated file. Personal state goes only in `local/`. Deliver
   `Set-Content` or `Out-File`: their default turns non-ASCII letters into "?", and `-Encoding utf8`
   adds a BOM. Use `[IO.File]::WriteAllText($path, $text, [Text.UTF8Encoding]::new($false))`.
 
-## Session wrap-up
+## Session wrap-up and phase handoffs
 
-After real work, always run the `wrap-up` skill automatically, without asking first. Its granted
-records in `local/settings/autonomy.md` need no confirmation. Skip it only for a short question
-with no lasting result.
+- **Phase handoffs:** At a major phase boundary, state plainly `Do not run /compact` or
+  `Avoid /compact`; write a short handoff note (goal, verified decisions, file paths, next step)
+  and start a fresh thread for the next phase, and fork a parallel thread for any second track
+  needing loaded context (`handoff` skill).
+- **Session wrap-up:** After real work, always run the `wrap-up` skill automatically, without asking
+  first. Its granted records in `local/settings/autonomy.md` need no confirmation. Skip it only for
+  a short question with no lasting result.
 
 ## Verification and done
 

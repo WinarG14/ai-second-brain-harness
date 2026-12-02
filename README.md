@@ -115,14 +115,24 @@ Adapted from *Self-Improvement Memory Enables Continual Recursive Self-Improveme
   tasks, the agent executes the request cleanly without silent scope creep and adds a brief
   **Worth considering** section (better framing, blind spots, optional Proposal). Trivial tasks
   and "just do X" prompts skip it.
-- **Measurable before-vs-after checks:** `core/evals/harness_benchmark/` provides a 6-task
-  regression suite and deterministic scorer (`score.py`) to test prompt edits before locking them.
+- **Measurable before-vs-after and unseen OOD checks:** `core/evals/harness_benchmark/` provides an
+  8-task regression suite (`suite.json` + `score.py`), an unseen 6-task Held-Out Out-Of-Distribution
+  (OOD) generalization suite (`ood_suite.json` + `score_ood.py`), and adversarial unit tests
+  (`test_scorers.py`) so prompt edits are proven without overfitting.
+- **Canonical cross-runtime global prompts with local overlay:** `templates/global_prompts/` +
+  `core/scripts/sync_global_prompts.py` render one shared core plus an optional git-ignored
+  `local/global_prompts/overlay.md` into `~/.gemini/GEMINI.md`, `~/.claude/CLAUDE.md`, and
+  `~/.codex/AGENTS.md` (with `--check` drift detection).
+- **Phase handoffs, drift audits, and public-repo sanitizer:** Core skills `handoff` (avoid
+  `/compact` at phase boundaries; start a fresh thread or fork a parallel track) and `drift-audit`
+  (measurable course-correction in staging), plus `core/scripts/sanitize_check.py` (with optional
+  `--install-hook` pre-commit guard) to block home paths, emails, tokens, and private patterns.
 
 The diagram sources are in `docs/diagrams/*.html`. Open one in a browser to see it full size.
 
 ## Quick start
 
-1. Install Python 3.10 or later, git, and Claude Code or Codex.
+1. Install Python 3.10 or later, git, and Claude Code, Codex, or Antigravity/Gemini.
 2. Clone this repository to a folder that a cloud drive does not sync.
 3. Run setup:
    - macOS or Linux: `python3 core/scripts/setup.py`
@@ -130,7 +140,7 @@ The diagram sources are in `docs/diagrams/*.html`. Open one in a browser to see 
 4. Write your name, pronouns and writing style in `local/settings/owner.md`.
 5. Check the install: `python3 core/scripts/validate.py` (on Windows: `py -3 core/scripts/validate.py`).
    It must show PASS.
-6. Open the folder in Claude Code or Codex and give it a task.
+6. Open the folder in Claude Code, Codex, or Antigravity/Gemini and give it a task.
 
 `BOOTSTRAP.md` has the full guide, with packs, connectors, scheduled checks and updates.
 
@@ -141,7 +151,7 @@ The diagram sources are in `docs/diagrams/*.html`. Open one in a browser to see 
 | `AGENTS.md`, `CLAUDE.md` | Master policy (both runtimes) | yes |
 | `workspace.yaml` | Active packs, work folders, runtime options | yes |
 | `core/policy/` | Approval gates, filing, registries, provenance | yes |
-| `core/skills/` | `add-knowledge`, `find-knowledge`, `learning-digest`, `workspace-janitor`, `wrap-up` | yes |
+| `core/skills/` | `add-knowledge`, `drift-audit`, `find-knowledge`, `handoff`, `learning-digest`, `quality-reviewer`, `skill-proposal`, `workspace-janitor`, `wrap-up` | yes |
 | `core/scripts/` | Build, validate, find, setup | yes |
 | `core/registry_rows/` | Core rows for the router and where-to-look | yes |
 | `core/router.md`, `core/where_to_look.md`, `core/boot_card.md` | Generated | yes |
@@ -167,5 +177,7 @@ On Windows, use `py -3` in place of `python3`.
 | `python3 core/scripts/find_knowledge.py <words>` | Search titles, then bodies |
 | `python3 core/scripts/sim.py list` | View offline Self-Improvement Memory root causes and outcomes |
 | `python3 core/scripts/sim.py transfer-audit --target-model <m>` | Flag model-specific harness edits before switching models |
-| `python3 core/scripts/profile_budget.py` | Measure Turn-0 tokens and hard-directive density |
+| `python3 core/scripts/profile_budget.py --check-skills` | Measure Turn-0 tokens, hard directives, and skill index character budget |
+| `python3 core/scripts/sync_global_prompts.py --src templates/global_prompts --overlay local/global_prompts/overlay.md --live` | Render canonical templates + git-ignored local overlay + deltas to Gemini, Claude, and Codex |
+| `python3 core/scripts/sanitize_check.py --install-hook` | Scan tracked/staged files for paths, emails, tokens, and private patterns (installs pre-commit hook) |
 | `python3 core/scripts/rollover_logs.py --write` | Archive old `local/` status, ledger, and closed learning entries |

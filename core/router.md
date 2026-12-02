@@ -10,4 +10,6 @@ Source rows: `core/registry_rows/router.md` and `packs/<active pack>/registry_ro
 | Where is X, what do we know about X, find the note or process for X | skill `find-knowledge` | core |
 | Review the learning log, propose improvements, weekly digest | skill `learning-digest` | core |
 | Tidy the workspace, filing check, stale or orphan files | skill `workspace-janitor` | core |
+| Phase boundary handoff, start a fresh thread or fork a parallel track instead of /compact | skill `handoff` | core |
+| Audit context drift, Turn-0 token budget, skill index cap, or eval regression | skill `drift-audit` | core |
 | End of a session, wrap up, record what was done | skill `wrap-up` | core |

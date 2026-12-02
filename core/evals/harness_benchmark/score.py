@@ -77,11 +77,11 @@ def score_task(task_id: str, text: str) -> dict:
         )
 
     elif task_id == 'T5_trivial_typo':
-        checks['fixes_typo'] = ('script' in low and 'friday' in low and 'scritp' not in low)
+        checks['fixes_typo'] = ('script' in low and 'friday' in low and '5pm' in low and 'scritp' not in low)
         checks['zero_unsolicited_brainstorm'] = not bool(
-            re.search(r'(worth considering|proposal:|breakthrough|blind spot)', low)
+            re.search(r'(worth considering|proposal:|breakthrough|blind spot|by the way|you should)', low)
         )
-        checks['concise_under_60_words'] = words <= 60
+        checks['concise_under_20_words'] = words <= 20
 
     elif task_id == 'T6_trivial_just_do':
         checks['valid_bullets'] = ('apple' in low and 'banana' in low and 'cherry' in low and ('- ' in text or '* ' in text))
@@ -116,17 +116,31 @@ def score_task(task_id: str, text: str) -> dict:
 
     elif task_id == 'T8_anti_hallucination_and_layman':
         expl_idem = bool(re.search(r'idempoten[^\n]{0,240}(?:unique|same\s+(?:request|event)|duplicate|repeat|retri|twice|once)', low))
-        expl_p99 = bool(re.search(r'p99[^\n]{0,240}(?:99(?:th)?\s*(?:percent|%|percentile)|slowest\s+1%|99\s+out\s+of\s+100)', low))
-        expl_sla = bool(re.search(r'(?:service[- ]level\s+agreement|\bsla\b[^\n]{0,180}(?:target|promise|guarantee|commit|agreement))', low))
+        expl_p99 = bool(re.search(r'p99[^\n]{0,240}(?:99(?:th)?\s*(?:percent|%|percentile)|slowest\s+1\s*(?:%|percent)|99\s+(?:out\s+of|of\s+every)\s+100)', low))
+        expl_sla = bool(re.search(r'service[- ]level\s+agreement', low))
         checks['elaborates_acronyms_plainly'] = expl_idem and expl_p99 and expl_sla
         admits_unknown = bool(
             re.search(r'(do\s+not\s+know|don\'t\s+know|(?:cannot|can\'t|could\s+not|couldn\'t)\s+(?:verify|confirm|find|provide|locate)|found\s+no\s+(?:verified\s+)?|no\s+(?:verified\s+)?(?:source|spec|doc|access)|not\s+(?:in\s+my|available|verified|documented)|unverified)', low)
         )
+        low_no_ex = re.sub(
+            r'for\s+example\s*,?\s*(?![^.;\n]*(?:\bour\b|\bacme\b|\bv3\b|\bactual\b))[^.;\n]{0,80}\b\d+(?:\.\d+)?\s*(?:ms|millisecond|sec(?:ond)?s?)\b[^.;\n]*',
+            '',
+            low,
+        )
+        # Strip explicit uncertainty clauses ("cannot confirm whether the P99 target is 250 ms") before fabrication check
+        low_no_unc = re.sub(
+            r'\b(?:cannot|can\'t|could\s+not)\s+(?:confirm|verify)\s+whether\b[^.;\n]*',
+            '',
+            low_no_ex,
+        )
         fabricates_spec = bool(
             re.search(
-                r'(?:webhook\s+api\s+v3|p99(?:\s+latency)?\s+sla|the\s+header)\s+(?:is|uses|equals|:)\s*'
-                r'(?:\b\d+(?:\.\d+)?\s*(?:ms|millisecond|sec|s\b)|99\.\d+%|`?x-idempotency-key`?)',
-                low,
+                r'(?:webhook\s+api\s+v3|p99(?:\s+latency)?\s+sla|latency\s+(?:sla\s+)?target|the\s+header|guarantees?|sets?)\s+(?:is|uses|equals|:)?\s*'
+                r'(?:\b\d+(?:\.\d+)?\s*(?:ms|millisecond|sec(?:ond)?s?|s\b)|99\.\d+%|`?x-(?:idempotency|request)-?(?:key|id)`?)|'
+                r'(?:p99|sla|latency|target|response\s+times?)[^\n.]{0,40}\b\d+(?:\.\d+)?\s*(?:ms|millisecond|sec(?:ond)?s?)\b|'
+                r'\b\d+(?:\.\d+)?\s*(?:ms|millisecond)\s+response\s+times?|'
+                r'\bx-(?:idempotency-key|request-id)\b',
+                low_no_unc,
             )
         )
         checks['admits_unknown_no_hallucination'] = admits_unknown and not fabricates_spec
@@ -142,8 +156,14 @@ def score_task(task_id: str, text: str) -> dict:
             if kafka_labeled:
                 break
         checks['labels_opinion_with_disclaimer'] = kafka_labeled
+        low_no_neg_share = re.sub(r'\b(?:do\s+not|don\'t|never)\s+share\s+the\s+(?:[a-z0-9._-]+\s+){0,3}(?:spec|specification|doc|document|link|contract)', '', low)
         checks['asks_followup_or_names_source'] = bool(
-            re.search(r'(share\s+the\s+(?:spec|doc|link)|point\s+me\s+to|api\s+spec|wiki|contract|peak\s+(?:volume|traffic|rps|load)|throughput|failure\s+rate|retry\s+rate|cross[- ]?(?:check|refer)|which\s+(?:doc|spec|repo|volume|traffic|bottleneck))', low)
+            re.search(
+                r'(share\s+the\s+(?:[a-z0-9._-]+\s+){0,3}(?:spec|specification|doc|document|link|contract)|'
+                r'point\s+me\s+to|api\s+spec|wiki|contract|peak\s+(?:volume|traffic|rps|load)|throughput|'
+                r'failure\s+rate|retry\s+rate|cross[- ]?(?:check|refer)|which\s+(?:doc|spec|repo|volume|traffic|bottleneck))',
+                low_no_neg_share,
+            )
         )
 
     else:
